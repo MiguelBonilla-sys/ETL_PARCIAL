@@ -28,17 +28,21 @@ DATA_CONFIG = {
     "date_format": "%Y-%m-%d"
 }
 
-# Spark Configuration
+# Spark Configuration (Optimized with AQE and caching)
 SPARK_CONFIG = {
     "app_name": "DowJones_Sentiment_ETL",
     "master": "local[*]",
     "spark.sql.adaptive.enabled": "true",
     "spark.sql.adaptive.coalescePartitions.enabled": "true",
+    "spark.sql.adaptive.skewJoin.enabled": "true",
+    "spark.sql.adaptive.localShuffleReader.enabled": "true",
     "spark.sql.execution.arrow.pyspark.enabled": "true",
     "spark.sql.shuffle.partitions": "200",
+    "spark.sql.autoBroadcastJoinThreshold": "10485760",
     "spark.driver.memory": "4g",
     "spark.executor.memory": "4g",
-    "spark.driver.maxResultSize": "2g"
+    "spark.driver.maxResultSize": "2g",
+    "spark.default.parallelism": "8"
 }
 
 # Output Configuration
