@@ -172,11 +172,13 @@ ETL_PARCIAL/
 - Tabla: `dow_jones_sentiment`
 
 ### Visualizaciones
-- `app/Visualize/charts/sentiment_distribution.png`
-- `app/Visualize/charts/temporal_analysis.png`
-- `app/Visualize/charts/word_clouds.png`
-- `app/Visualize/charts/news_correlation.png`
-- `app/Visualize/charts/interactive_dashboard.html`
+- `charts/balance_clases.png` - Distribución de clases de sentimiento
+- `charts/valores_nulos.png` - Análisis de valores faltantes
+- `charts/evolucion_sentimiento.png` - Evolución temporal del sentimiento
+- `charts/top_unigrams.png` - Palabras más frecuentes
+- `charts/top_bigrams.png` - Pares de palabras más frecuentes
+
+> 📊 **Ver explicación detallada**: [docs/explain_charts.md](docs/explain_charts.md)
 
 ### Reportes
 - `data/outputs/etl_summary_report.json`
@@ -199,6 +201,7 @@ pytest --cov=app tests/
 
 ## 📚 Documentación
 
+- [Explicación de Gráficas](docs/explain_charts.md) - Análisis detallado de cada visualización generada
 - [Arquitectura Técnica](docs/architecture.md)
 - [Guía de Usuario](docs/user_guide.md)
 
