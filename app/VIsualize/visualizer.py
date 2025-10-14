@@ -5,7 +5,6 @@ import matplotlib.pyplot as plt
 import seaborn as sns
 import pandas as pd
 import numpy as np
-from wordcloud import WordCloud
 import plotly.graph_objects as go
 import plotly.express as px
 from plotly.subplots import make_subplots
@@ -14,6 +13,14 @@ from pathlib import Path
 from typing import Optional, Dict, Any, List
 import logging
 import sys
+
+# Try to import wordcloud, if not available, create a mock
+try:
+    from wordcloud import WordCloud
+    WORDCLOUD_AVAILABLE = True
+except ImportError:
+    WORDCLOUD_AVAILABLE = False
+    print("⚠️ WordCloud not available. Word cloud visualizations will be skipped.")
 
 sys.path.append(str(Path(__file__).parent.parent.parent))
 from app.config.config import OUTPUTS_DIR, CHARTS_DIR, OUTPUT_CONFIG, VIZ_CONFIG
@@ -158,6 +165,10 @@ class SentimentVisualizer:
         """Genera nube de palabras por sentimiento"""
         logger.info("☁️ Creating word clouds...")
         
+        if not WORDCLOUD_AVAILABLE:
+            logger.warning("⚠️ WordCloud not available, creating alternative visualization...")
+            return self._create_word_frequency_alternative()
+        
         fig, axes = plt.subplots(1, 2, figsize=(16, 8))
         fig.suptitle('Word Frequency Analysis by Sentiment', fontsize=16, fontweight='bold')
         
@@ -186,6 +197,66 @@ class SentimentVisualizer:
         plt.close()
         
         logger.info(f"✅ Chart saved: {output_path}")
+        self.charts_created.append(str(output_path))
+        
+        return str(output_path)
+    
+    def _create_word_frequency_alternative(self) -> str:
+        """Crea visualización alternativa cuando WordCloud no está disponible"""
+        logger.info("📊 Creating alternative word frequency visualization...")
+        
+        fig, axes = plt.subplots(2, 2, figsize=(16, 10))
+        fig.suptitle('Word Frequency Analysis by Sentiment (Alternative)', fontsize=16, fontweight='bold')
+        
+        # Top words for positive sentiment
+        positive_text = ' '.join(self.df[self.df['sentiment'] == 'positive']['all_news'].fillna(''))
+        if positive_text:
+            words = positive_text.lower().split()
+            word_freq = pd.Series(words).value_counts().head(20)
+            word_freq.plot(kind='barh', ax=axes[0, 0], color='green', alpha=0.7)
+            axes[0, 0].set_title('Top 20 Positive Words')
+            axes[0, 0].set_xlabel('Frequency')
+        
+        # Top words for negative sentiment
+        negative_text = ' '.join(self.df[self.df['sentiment'] == 'negative']['all_news'].fillna(''))
+        if negative_text:
+            words = negative_text.lower().split()
+            word_freq = pd.Series(words).value_counts().head(20)
+            word_freq.plot(kind='barh', ax=axes[0, 1], color='red', alpha=0.7)
+            axes[0, 1].set_title('Top 20 Negative Words')
+            axes[0, 1].set_xlabel('Frequency')
+        
+        # Word length distribution
+        positive_lengths = self.df[self.df['sentiment'] == 'positive']['word_count']
+        negative_lengths = self.df[self.df['sentiment'] == 'negative']['word_count']
+        
+        axes[1, 0].hist(positive_lengths, bins=20, alpha=0.7, color='green', label='Positive')
+        axes[1, 0].hist(negative_lengths, bins=20, alpha=0.7, color='red', label='Negative')
+        axes[1, 0].set_title('Word Count Distribution')
+        axes[1, 0].set_xlabel('Word Count')
+        axes[1, 0].set_ylabel('Frequency')
+        axes[1, 0].legend()
+        
+        # Text length comparison
+        sentiment_stats = self.df.groupby('sentiment').agg({
+            'word_count': ['mean', 'std'],
+            'total_text_length': ['mean', 'std']
+        }).round(2)
+        
+        axes[1, 1].text(0.1, 0.8, f"Positive Sentiment:\nMean words: {sentiment_stats.loc['positive', ('word_count', 'mean')]}\nMean chars: {sentiment_stats.loc['positive', ('total_text_length', 'mean')]}", 
+                       transform=axes[1, 1].transAxes, fontsize=12, bbox=dict(boxstyle="round,pad=0.3", facecolor="lightgreen"))
+        axes[1, 1].text(0.1, 0.4, f"Negative Sentiment:\nMean words: {sentiment_stats.loc['negative', ('word_count', 'mean')]}\nMean chars: {sentiment_stats.loc['negative', ('total_text_length', 'mean')]}", 
+                       transform=axes[1, 1].transAxes, fontsize=12, bbox=dict(boxstyle="round,pad=0.3", facecolor="lightcoral"))
+        axes[1, 1].set_title('Text Statistics Summary')
+        axes[1, 1].axis('off')
+        
+        plt.tight_layout()
+        
+        output_path = CHARTS_DIR / "word_frequency_alternative.png"
+        plt.savefig(output_path, dpi=VIZ_CONFIG["dpi"], bbox_inches='tight')
+        plt.close()
+        
+        logger.info(f"✅ Alternative chart saved: {output_path}")
         self.charts_created.append(str(output_path))
         
         return str(output_path)

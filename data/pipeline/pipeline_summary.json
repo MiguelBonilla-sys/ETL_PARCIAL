@@ -1,0 +1,293 @@
+{
+  "execution_time": "2025-10-13T21:41:56.973753",
+  "total_records": 5720,
+  "columns": [
+    "Date",
+    "Label",
+    "Top1",
+    "Top2",
+    "Top3",
+    "Top4",
+    "Top5",
+    "Top6",
+    "Top7",
+    "Top8",
+    "Top9",
+    "Top10",
+    "Top11",
+    "Top12",
+    "Top13",
+    "Top14",
+    "Top15",
+    "Top16",
+    "Top17",
+    "Top18",
+    "Top19",
+    "Top20",
+    "Top21",
+    "Top22",
+    "Top23",
+    "Top24",
+    "Top25",
+    "date_parsed",
+    "all_news",
+    "sentiment",
+    "news_count",
+    "total_text_length",
+    "avg_news_length",
+    "year",
+    "month",
+    "day",
+    "day_of_week",
+    "week_of_year",
+    "is_weekend",
+    "quarter",
+    "word_count",
+    "exclamation_count",
+    "question_count",
+    "uppercase_count",
+    "uppercase_ratio",
+    "days_since_start"
+  ],
+  "sentiment_distribution": {
+    "positive": 2166,
+    "neutral": 1616,
+    "negative": 1938
+  },
+  "date_range": {
+    "min": "2000-01-03",
+    "max": "2000-01-03"
+  },
+  "null_statistics": {
+    "Date": {
+      "null_count": 0,
+      "null_percentage": 0.0,
+      "non_null_count": 5720
+    },
+    "Label": {
+      "null_count": 1616,
+      "null_percentage": 28.25,
+      "non_null_count": 4104
+    },
+    "Top1": {
+      "null_count": 496,
+      "null_percentage": 8.67,
+      "non_null_count": 5224
+    },
+    "Top2": {
+      "null_count": 658,
+      "null_percentage": 11.5,
+      "non_null_count": 5062
+    },
+    "Top3": {
+      "null_count": 784,
+      "null_percentage": 13.71,
+      "non_null_count": 4936
+    },
+    "Top4": {
+      "null_count": 936,
+      "null_percentage": 16.36,
+      "non_null_count": 4784
+    },
+    "Top5": {
+      "null_count": 1077,
+      "null_percentage": 18.83,
+      "non_null_count": 4643
+    },
+    "Top6": {
+      "null_count": 1206,
+      "null_percentage": 21.08,
+      "non_null_count": 4514
+    },
+    "Top7": {
+      "null_count": 1314,
+      "null_percentage": 22.97,
+      "non_null_count": 4406
+    },
+    "Top8": {
+      "null_count": 1420,
+      "null_percentage": 24.83,
+      "non_null_count": 4300
+    },
+    "Top9": {
+      "null_count": 1518,
+      "null_percentage": 26.54,
+      "non_null_count": 4202
+    },
+    "Top10": {
+      "null_count": 1605,
+      "null_percentage": 28.06,
+      "non_null_count": 4115
+    },
+    "Top11": {
+      "null_count": 1681,
+      "null_percentage": 29.39,
+      "non_null_count": 4039
+    },
+    "Top12": {
+      "null_count": 1744,
+      "null_percentage": 30.49,
+      "non_null_count": 3976
+    },
+    "Top13": {
+      "null_count": 1807,
+      "null_percentage": 31.59,
+      "non_null_count": 3913
+    },
+    "Top14": {
+      "null_count": 1856,
+      "null_percentage": 32.45,
+      "non_null_count": 3864
+    },
+    "Top15": {
+      "null_count": 1909,
+      "null_percentage": 33.37,
+      "non_null_count": 3811
+    },
+    "Top16": {
+      "null_count": 1955,
+      "null_percentage": 34.18,
+      "non_null_count": 3765
+    },
+    "Top17": {
+      "null_count": 1997,
+      "null_percentage": 34.91,
+      "non_null_count": 3723
+    },
+    "Top18": {
+      "null_count": 2040,
+      "null_percentage": 35.66,
+      "non_null_count": 3680
+    },
+    "Top19": {
+      "null_count": 2066,
+      "null_percentage": 36.12,
+      "non_null_count": 3654
+    },
+    "Top20": {
+      "null_count": 2091,
+      "null_percentage": 36.56,
+      "non_null_count": 3629
+    },
+    "Top21": {
+      "null_count": 2111,
+      "null_percentage": 36.91,
+      "non_null_count": 3609
+    },
+    "Top22": {
+      "null_count": 2131,
+      "null_percentage": 37.26,
+      "non_null_count": 3589
+    },
+    "Top23": {
+      "null_count": 0,
+      "null_percentage": 0.0,
+      "non_null_count": 5720
+    },
+    "Top24": {
+      "null_count": 0,
+      "null_percentage": 0.0,
+      "non_null_count": 5720
+    },
+    "Top25": {
+      "null_count": 0,
+      "null_percentage": 0.0,
+      "non_null_count": 5720
+    },
+    "date_parsed": {
+      "null_count": 1619,
+      "null_percentage": 28.3,
+      "non_null_count": 4101
+    },
+    "all_news": {
+      "null_count": 0,
+      "null_percentage": 0.0,
+      "non_null_count": 5720
+    },
+    "sentiment": {
+      "null_count": 0,
+      "null_percentage": 0.0,
+      "non_null_count": 5720
+    },
+    "news_count": {
+      "null_count": 0,
+      "null_percentage": 0.0,
+      "non_null_count": 5720
+    },
+    "total_text_length": {
+      "null_count": 0,
+      "null_percentage": 0.0,
+      "non_null_count": 5720
+    },
+    "avg_news_length": {
+      "null_count": 0,
+      "null_percentage": 0.0,
+      "non_null_count": 5720
+    },
+    "year": {
+      "null_count": 1619,
+      "null_percentage": 28.3,
+      "non_null_count": 4101
+    },
+    "month": {
+      "null_count": 1619,
+      "null_percentage": 28.3,
+      "non_null_count": 4101
+    },
+    "day": {
+      "null_count": 1619,
+      "null_percentage": 28.3,
+      "non_null_count": 4101
+    },
+    "day_of_week": {
+      "null_count": 1619,
+      "null_percentage": 28.3,
+      "non_null_count": 4101
+    },
+    "week_of_year": {
+      "null_count": 1619,
+      "null_percentage": 28.3,
+      "non_null_count": 4101
+    },
+    "is_weekend": {
+      "null_count": 0,
+      "null_percentage": 0.0,
+      "non_null_count": 5720
+    },
+    "quarter": {
+      "null_count": 0,
+      "null_percentage": 0.0,
+      "non_null_count": 5720
+    },
+    "word_count": {
+      "null_count": 0,
+      "null_percentage": 0.0,
+      "non_null_count": 5720
+    },
+    "exclamation_count": {
+      "null_count": 0,
+      "null_percentage": 0.0,
+      "non_null_count": 5720
+    },
+    "question_count": {
+      "null_count": 0,
+      "null_percentage": 0.0,
+      "non_null_count": 5720
+    },
+    "uppercase_count": {
+      "null_count": 0,
+      "null_percentage": 0.0,
+      "non_null_count": 5720
+    },
+    "uppercase_ratio": {
+      "null_count": 0,
+      "null_percentage": 0.0,
+      "non_null_count": 5720
+    },
+    "days_since_start": {
+      "null_count": 1619,
+      "null_percentage": 28.3,
+      "non_null_count": 4101
+    }
+  }
+}

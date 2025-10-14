@@ -1,0 +1,107 @@
+=== RESUMEN DEL PIPELINE ETL ===
+Fecha de ejecución: 2025-10-13 21:41:56
+Total de registros procesados: 5,720
+Total de columnas: 46
+
+=== DISTRIBUCIÓN DE SENTIMIENTO ===
+Positive: 2,166 registros (37.9%)
+Neutral: 1,616 registros (28.3%)
+Negative: 1,938 registros (33.9%)
+
+=== RANGO DE FECHAS ===
+Fecha mínima: 2000-01-03
+Fecha máxima: 2000-01-03
+
+=== ESTADÍSTICAS DETALLADAS DE VALORES NULOS ===
+Columna                   No Nulos   Nulos      % Nulos    Estado         
+---------------------------------------------------------------------------
+Date                      5,720      0          0.00       ✅ Completo     
+Label                     4,104      1,616      28.25      ❌ Muchos nulos 
+Top1                      5,224      496        8.67       ⚠️ Algunos nulos
+Top2                      5,062      658        11.50      ⚠️ Algunos nulos
+Top3                      4,936      784        13.71      ⚠️ Algunos nulos
+Top4                      4,784      936        16.36      ⚠️ Algunos nulos
+Top5                      4,643      1,077      18.83      ⚠️ Algunos nulos
+Top6                      4,514      1,206      21.08      ❌ Muchos nulos 
+Top7                      4,406      1,314      22.97      ❌ Muchos nulos 
+Top8                      4,300      1,420      24.83      ❌ Muchos nulos 
+Top9                      4,202      1,518      26.54      ❌ Muchos nulos 
+Top10                     4,115      1,605      28.06      ❌ Muchos nulos 
+Top11                     4,039      1,681      29.39      ❌ Muchos nulos 
+Top12                     3,976      1,744      30.49      ❌ Muchos nulos 
+Top13                     3,913      1,807      31.59      ❌ Muchos nulos 
+Top14                     3,864      1,856      32.45      ❌ Muchos nulos 
+Top15                     3,811      1,909      33.37      ❌ Muchos nulos 
+Top16                     3,765      1,955      34.18      ❌ Muchos nulos 
+Top17                     3,723      1,997      34.91      ❌ Muchos nulos 
+Top18                     3,680      2,040      35.66      ❌ Muchos nulos 
+Top19                     3,654      2,066      36.12      ❌ Muchos nulos 
+Top20                     3,629      2,091      36.56      ❌ Muchos nulos 
+Top21                     3,609      2,111      36.91      ❌ Muchos nulos 
+Top22                     3,589      2,131      37.26      ❌ Muchos nulos 
+Top23                     5,720      0          0.00       ✅ Completo     
+Top24                     5,720      0          0.00       ✅ Completo     
+Top25                     5,720      0          0.00       ✅ Completo     
+date_parsed               4,101      1,619      28.30      ❌ Muchos nulos 
+all_news                  5,720      0          0.00       ✅ Completo     
+sentiment                 5,720      0          0.00       ✅ Completo     
+news_count                5,720      0          0.00       ✅ Completo     
+total_text_length         5,720      0          0.00       ✅ Completo     
+avg_news_length           5,720      0          0.00       ✅ Completo     
+year                      4,101      1,619      28.30      ❌ Muchos nulos 
+month                     4,101      1,619      28.30      ❌ Muchos nulos 
+day                       4,101      1,619      28.30      ❌ Muchos nulos 
+day_of_week               4,101      1,619      28.30      ❌ Muchos nulos 
+week_of_year              4,101      1,619      28.30      ❌ Muchos nulos 
+is_weekend                5,720      0          0.00       ✅ Completo     
+quarter                   5,720      0          0.00       ✅ Completo     
+word_count                5,720      0          0.00       ✅ Completo     
+exclamation_count         5,720      0          0.00       ✅ Completo     
+question_count            5,720      0          0.00       ✅ Completo     
+uppercase_count           5,720      0          0.00       ✅ Completo     
+uppercase_ratio           5,720      0          0.00       ✅ Completo     
+days_since_start          4,101      1,619      28.30      ❌ Muchos nulos 
+
+=== COLUMNAS CON VALORES NULOS ===
+• Top22: 2,131 nulos (37.26%)
+• Top21: 2,111 nulos (36.91%)
+• Top20: 2,091 nulos (36.56%)
+• Top19: 2,066 nulos (36.12%)
+• Top18: 2,040 nulos (35.66%)
+• Top17: 1,997 nulos (34.91%)
+• Top16: 1,955 nulos (34.18%)
+• Top15: 1,909 nulos (33.37%)
+• Top14: 1,856 nulos (32.45%)
+• Top13: 1,807 nulos (31.59%)
+• Top12: 1,744 nulos (30.49%)
+• Top11: 1,681 nulos (29.39%)
+• date_parsed: 1,619 nulos (28.30%)
+• year: 1,619 nulos (28.30%)
+• month: 1,619 nulos (28.30%)
+• day: 1,619 nulos (28.30%)
+• day_of_week: 1,619 nulos (28.30%)
+• week_of_year: 1,619 nulos (28.30%)
+• days_since_start: 1,619 nulos (28.30%)
+• Label: 1,616 nulos (28.25%)
+• Top10: 1,605 nulos (28.06%)
+• Top9: 1,518 nulos (26.54%)
+• Top8: 1,420 nulos (24.83%)
+• Top7: 1,314 nulos (22.97%)
+• Top6: 1,206 nulos (21.08%)
+• Top5: 1,077 nulos (18.83%)
+• Top4: 936 nulos (16.36%)
+• Top3: 784 nulos (13.71%)
+• Top2: 658 nulos (11.50%)
+• Top1: 496 nulos (8.67%)
+
+=== RESUMEN DE CALIDAD DE DATOS ===
+Columnas completamente llenas: 16/46 (34.8%)
+Columnas parcialmente llenas: 30/46 (65.2%)
+Columnas completamente vacías: 0/46 (0.0%)
+
+=== INFORMACIÓN TÉCNICA ===
+Pipeline ejecutado exitosamente
+Archivos generados en: C:\Users\migue\OneDrive\Documents\DEVs\ETL_PARCIAL\data\pipeline
+Datos procesados en: C:\Users\migue\OneDrive\Documents\DEVs\ETL_PARCIAL\data\processed
+Base de datos SQLite en: C:\Users\migue\OneDrive\Documents\DEVs\ETL_PARCIAL\data\outputs
+Visualizaciones en: C:\Users\migue\OneDrive\Documents\DEVs\ETL_PARCIAL\charts

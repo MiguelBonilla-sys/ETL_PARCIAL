@@ -8,17 +8,9 @@ env/
 venv/
 .env
 
-# Data files
-data/raw/*
-data/processed/*
-data/outputs/*
-!data/raw/.gitkeep
-!data/processed/.gitkeep
-!data/outputs/.gitkeep
 
 # Outputs
 *.parquet
-*.db
 *.sqlite
 app/Visualize/charts/*.png
 app/Output/*

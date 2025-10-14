@@ -26,6 +26,29 @@ ETL Pipeline completo para análisis de sentimiento de noticias del Dow Jones ut
 
 ## 🛠️ Instalación Rápida
 
+### Windows
+
+```powershell
+# Clonar repositorio
+git clone https://github.com/yourusername/etl-dow-jones.git
+cd etl-dow-jones
+
+# Crear entorno virtual
+python -m venv .venv
+.venv\Scripts\activate
+
+# Instalar dependencias (método recomendado)
+.\install_windows.ps1
+
+# O alternativamente:
+.\install_windows.bat
+
+# Si hay problemas con wordcloud:
+pip install -r requirements-minimal.txt
+```
+
+### Linux/macOS
+
 ```bash
 # Clonar repositorio
 git clone https://github.com/yourusername/etl-dow-jones.git
@@ -36,7 +59,7 @@ bash scripts/setup.sh
 
 # O manualmente:
 python -m venv venv
-source venv/bin/activate  # Windows: venv\Scripts\activate
+source venv/bin/activate
 pip install -r requirements.txt
 ```
 
@@ -199,10 +222,24 @@ SPARK_CONFIG = {
 
 ## 🔧 Troubleshooting
 
+### Windows - WordCloud Installation Issues
+```powershell
+# Si wordcloud falla, usar versión mínima:
+pip install -r requirements-minimal.txt
+
+# O instalar wordcloud manualmente:
+pip install --only-binary=all wordcloud
+
+# Si sigue fallando, el pipeline funcionará sin wordcloud
+```
+
 ### Java no encontrado
 ```bash
-# Instalar Java JDK 8 o 11
-# Configurar JAVA_HOME
+# Windows
+set JAVA_HOME=C:\Program Files\Java\jdk-11
+# O instalar Java JDK 8 o 11 desde Oracle/OpenJDK
+
+# Linux/macOS
 export JAVA_HOME=/path/to/java
 ```
 
@@ -214,6 +251,12 @@ SPARK_CONFIG = {
 }
 ```
 
+### PowerShell Execution Policy (Windows)
+```powershell
+# Si no puedes ejecutar scripts de PowerShell:
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
 ## 📊 Métricas de Performance
 
 - **Tiempo de ejecución**: < 60 segundos
@@ -222,35 +265,10 @@ SPARK_CONFIG = {
 - **Visualizaciones generadas**: 5 + 1 dashboard
 - **Formatos de salida**: 4
 
-## 🤝 Contribución
-
-1. Fork el proyecto
-2. Crear feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit cambios (`git commit -m 'Add AmazingFeature'`)
-4. Push a la branch (`git push origin feature/AmazingFeature`)
-5. Abrir Pull Request
-
-## 📝 Metodología
-
-Proyecto desarrollado siguiendo **GitFlow**:
-- `main`: Producción
-- `development`: Desarrollo
-- `feature/*`: Nuevas características
-- `release/*`: Preparación de releases
-
 ## 📄 Licencia
 
 MIT License - Ver [LICENSE](LICENSE) para más detalles.
 
-## 👥 Autor
-
-Desarrollado como proyecto ETL para análisis de sentimiento financiero.
-
-## 🙏 Agradecimientos
-
-- Dataset: Kaggle Community
-- PySpark: Apache Spark
-- Visualizaciones: Matplotlib, Seaborn, Plotly
 
 ---
 

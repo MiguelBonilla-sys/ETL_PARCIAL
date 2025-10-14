@@ -11,10 +11,11 @@ DATA_DIR = BASE_DIR / "data"
 RAW_DATA_DIR = DATA_DIR / "raw"
 PROCESSED_DATA_DIR = DATA_DIR / "processed"
 OUTPUTS_DIR = DATA_DIR / "outputs"
+LOGS_DIR = DATA_DIR / "logs"
 CHARTS_DIR = BASE_DIR / "app" / "Visualize" / "charts"
 
 # Ensure directories exist
-for directory in [DATA_DIR, RAW_DATA_DIR, PROCESSED_DATA_DIR, OUTPUTS_DIR, CHARTS_DIR]:
+for directory in [DATA_DIR, RAW_DATA_DIR, PROCESSED_DATA_DIR, OUTPUTS_DIR, LOGS_DIR, CHARTS_DIR]:
     directory.mkdir(parents=True, exist_ok=True)
 
 # Data Configuration
@@ -42,7 +43,8 @@ SPARK_CONFIG = {
     "spark.driver.memory": "4g",
     "spark.executor.memory": "4g",
     "spark.driver.maxResultSize": "2g",
-    "spark.default.parallelism": "8"
+    "spark.default.parallelism": "8",
+    "spark.sql.legacy.timeParserPolicy": "LEGACY"
 }
 
 # Output Configuration
@@ -67,5 +69,7 @@ LOG_CONFIG = {
     "level": "INFO",
     "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
     "date_format": "%Y-%m-%d %H:%M:%S",
-    "log_file": f"etl_pipeline_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log"
+    "log_file": LOGS_DIR / f"etl_pipeline_{datetime.now().strftime('%Y%m%d_%H%M%S')}.log",
+    "console_output": True,
+    "file_output": True
 }
