@@ -1,5 +1,5 @@
 === RESUMEN DEL PIPELINE ETL ===
-Fecha de ejecución: 2025-10-13 21:41:56
+Fecha de ejecución: 2025-10-13 22:00:28
 Total de registros procesados: 5,720
 Total de columnas: 46
 

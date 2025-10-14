@@ -1,6 +1,9 @@
 """
-Generador de gráficas mejorado para el pipeline ETL.
-Implementa las 5 gráficas obligatorias con estilo uniforme, en español y optimizado.
+Módulo mejorado de generación de gráficas para el pipeline ETL
+Versión optimizada con las 5 gráficas obligatorias según especificaciones
+
+Este módulo reemplaza el chart_generator.py existente con versiones mejoradas
+de las gráficas que cumplen exactamente con los requisitos del proyecto.
 """
 
 import pandas as pd
@@ -8,16 +11,10 @@ import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
 from pathlib import Path
-import logging
-from collections import Counter
-import re
 from sklearn.feature_extraction.text import CountVectorizer
-
-from app.config.plot_utils import (
-    init_chart, save_chart, set_chart_style, 
-    add_value_labels, add_percentage_labels,
-    CLASS_COLORS, SENTIMENT_COLORS
-)
+import logging
+import warnings
+warnings.filterwarnings('ignore')
 
 logger = logging.getLogger(__name__)
 
@@ -25,19 +22,27 @@ logger = logging.getLogger(__name__)
 plt.style.use('seaborn-v0_8-darkgrid')
 sns.set_palette("viridis")
 
+
 class ChartGenerator:
-    """Generador de gráficas con estilo uniforme y eficiencia optimizada."""
+    """Generador de gráficas mejorado con estilo uniforme y especificaciones exactas"""
     
-    def __init__(self, output_dir="Output/charts"):
-        self.output_dir = output_dir
+    def __init__(self, output_dir="charts"):
+        self.output_dir = Path(output_dir)
+        self.output_dir.mkdir(parents=True, exist_ok=True)
         self.chart_files = []
-        
-        # Crear directorio si no existe
-        Path(self.output_dir).mkdir(parents=True, exist_ok=True)
     
     def generate_class_balance_chart(self, df):
         """
-        Genera gráfica de distribución de clases de sentimiento.
+        Gráfica 1: Distribución de clases de sentimiento
+        
+        Especificación:
+        - Usa la columna 'Label' del DataFrame de Spark
+        - Calcula distribución de clases (0, 1) incluyendo valores nulos como "Missing"
+        - Gráfica de barras con eje x: etiquetas (Missing, 1.0, 0.0)
+        - Eje y: cantidad de registros
+        - Título: "Distribución de clases de sentimiento"
+        - Colores: Verde para Missing y 0.0, Rojo para 1.0
+        - Guarda en: charts/balance_clases.png
         
         Args:
             df: Spark DataFrame con columna 'Label'
@@ -45,124 +50,80 @@ class ChartGenerator:
         Returns:
             str: Ruta del archivo generado
         """
-        logger.info("📊 Generando gráfica de distribución de clases...")
+        logger.info("📊 Generando Gráfica 1: Distribución de clases...")
         
         try:
             # Convertir a Pandas para visualización
-            label_data = df.groupBy("Label").count().toPandas()
-            label_data["Label"] = label_data["Label"].fillna("Missing")
+            label_data = df.select("Label").toPandas()
             
-            # Configurar gráfica
+            # Calcular distribución incluyendo nulos
+            label_counts = label_data['Label'].value_counts().sort_index()
+            null_count = label_data['Label'].isna().sum()
+            
+            # Crear datos para el gráfico
+            categories = []
+            counts = []
+            colors = []
+            
+            # Agregar Missing si hay valores nulos
+            if null_count > 0:
+                categories.append('Missing')
+                counts.append(null_count)
+                colors.append('#2E8B57')  # Verde
+            
+            # Agregar las clases 1 y 0
+            if 1 in label_counts.index:
+                categories.append('1.0')
+                counts.append(label_counts[1])
+                colors.append('#DC143C')  # Rojo
+            
+            if 0 in label_counts.index:
+                categories.append('0.0')
+                counts.append(label_counts[0])
+                colors.append('#2E8B57')  # Verde
+            
+            # Crear figura
             plt.figure(figsize=(10, 6))
+            bars = plt.bar(categories, counts, color=colors, alpha=0.8, edgecolor='black', linewidth=1.2)
             
-            # Crear barras con colores específicos
-            bars = plt.bar(label_data["Label"].astype(str), label_data["count"], 
-                          color=['#2E8B57', '#DC143C'], alpha=0.8)
-            
-            # Añadir etiquetas de valores
-            for bar, count in zip(bars, label_data["count"]):
+            # Añadir valores sobre las barras
+            for bar, count in zip(bars, counts):
                 height = bar.get_height()
                 plt.text(bar.get_x() + bar.get_width()/2., height + height*0.01,
-                        f'{count:,}', ha='center', va='bottom', fontweight='bold')
+                        f'{count:,}', ha='center', va='bottom', fontweight='bold', fontsize=12)
             
-            # Aplicar estilo
-            plt.title("Distribución de clases de sentimiento", fontsize=16, fontweight='bold')
+            # Estilo
+            plt.title("Distribución de clases de sentimiento", fontsize=16, fontweight='bold', pad=20)
             plt.xlabel("Etiquetas (0, 1)", fontsize=12)
             plt.ylabel("Cantidad de registros", fontsize=12)
-            plt.grid(axis='y', alpha=0.3)
+            plt.grid(axis='y', alpha=0.3, linestyle='--')
             plt.tight_layout()
             
             # Guardar
-            file_path = f"{self.output_dir}/balance_clases.png"
-            plt.savefig(file_path, dpi=300, bbox_inches='tight')
+            output_path = self.output_dir / "balance_clases.png"
+            plt.savefig(output_path, dpi=300, bbox_inches='tight')
             plt.close()
             
-            self.chart_files.append(file_path)
-            logger.info(f"✅ Gráfica guardada: {file_path}")
-            return file_path
+            self.chart_files.append(str(output_path))
+            logger.info(f"✅ Gráfica guardada: {output_path}")
+            return str(output_path)
             
         except Exception as e:
             logger.error(f"❌ Error generando gráfica de distribución de clases: {e}")
             return None
     
-    def generate_label_trend_chart(self, df):
-        """
-        Genera gráfica de comparación anual de sentimiento con barras agrupadas.
-        
-        Args:
-            df: Spark DataFrame con columnas 'Date' y 'Label'
-            
-        Returns:
-            str: Ruta del archivo generado
-        """
-        logger.info("📈 Generando gráfica de comparación anual de sentimiento...")
-        
-        try:
-            # Convertir Spark DataFrame a Pandas para procesamiento más directo
-            data = df.select("Date", "Label").toPandas()
-            
-            # Paso 1: Usar la columna Date original y convertirla al formato de fecha adecuado
-            data['Date'] = pd.to_datetime(data['Date'], format='mixed', errors='coerce')
-            
-            # Filtrar filas con fechas válidas antes de extraer el año
-            data = data.dropna(subset=['Date'])
-            
-            # Verificar que la columna Date sea de tipo datetime
-            if not pd.api.types.is_datetime64_any_dtype(data['Date']):
-                logger.warning("⚠️ La columna Date no es de tipo datetime, intentando conversión adicional")
-                data['Date'] = pd.to_datetime(data['Date'], errors='coerce')
-                data = data.dropna(subset=['Date'])
-            
-            # Paso 2: Extraer el año de la fecha usando dt.year
-            data['Year'] = data['Date'].dt.year
-            
-            # Filtrar filas con años válidos
-            data = data.dropna(subset=['Year'])
-            
-            # Paso 3: Agrupar por año y sentimiento, contando noticias
-            sentiment_by_year = data.groupby(['Year', 'Label']).size().unstack(fill_value=0)
-            
-            if sentiment_by_year.empty:
-                logger.warning("⚠️ No hay datos de año válidos para la comparación")
-                return None
-            
-            # Asegurar que tenemos columnas 0 y 1
-            if 0 not in sentiment_by_year.columns:
-                sentiment_by_year[0] = 0
-            if 1 not in sentiment_by_year.columns:
-                sentiment_by_year[1] = 0
-            
-            # Paso 4: Generar gráfico de barras agrupadas
-            ax = sentiment_by_year.plot(kind='bar', figsize=(12, 8), color=['lightcoral', 'lightblue'])
-            
-            # Paso 5: Personalizar el gráfico
-            ax.set_title("Comparación anual de sentimiento", fontsize=16)
-            ax.set_xlabel("Años", fontsize=14)
-            ax.set_ylabel("Número de noticias", fontsize=14)
-            ax.set_xticklabels(sentiment_by_year.index, rotation=45, ha='right')
-            
-            # Paso 6: Añadir leyenda para identificar las barras
-            ax.legend(["Negativas (0)", "Positivas (1)"], title="Sentimiento", fontsize=12)
-            
-            # Paso 7: Ajustar el gráfico para que se vea bien
-            plt.tight_layout()
-            
-            # Guardar el gráfico
-            file_path = f"{self.output_dir}/evolucion_sentimiento.png"
-            plt.savefig(file_path, dpi=300, bbox_inches='tight')
-            plt.close()
-            
-            self.chart_files.append(file_path)
-            logger.info(f"✅ Gráfica guardada: {file_path}")
-            return file_path
-            
-        except Exception as e:
-            logger.error(f"❌ Error generando gráfica de comparación anual: {e}")
-            return None
-    
     def generate_missing_values_chart(self, df):
         """
-        Genera gráfica de barras horizontal con columnas que tienen valores nulos.
+        Gráfica 2: Columnas con valores nulos
+        
+        Especificación:
+        - Calcula serie missing_counts para valores nulos en cada columna
+        - Filtra columnas con valores nulos > 0 y ordena de mayor a menor
+        - Gráfica de barras horizontal (sin seaborn, sin colores predeterminados)
+        - Eje y: nombres de columnas, Eje x: número de valores nulos
+        - Título: "Columnas con valores nulos"
+        - Etiqueta eje x: "Número de valores nulos"
+        - Guarda en: charts/valores_nulos.png
         
         Args:
             df: Spark DataFrame
@@ -170,158 +131,285 @@ class ChartGenerator:
         Returns:
             str: Ruta del archivo generado
         """
-        logger.info("📊 Generando gráfica de valores nulos...")
+        logger.info("📊 Generando Gráfica 2: Valores nulos por columna...")
         
         try:
-            from pyspark.sql.functions import col
+            from pyspark.sql.functions import col as spark_col
             
             # Calcular valores nulos por columna
             null_data = []
-            
             for col_name in df.columns:
-                null_count = df.filter(col(col_name).isNull()).count()
-                null_data.append((col_name, null_count))
+                null_count = df.filter(spark_col(col_name).isNull()).count()
+                if null_count > 0:
+                    null_data.append((col_name, null_count))
             
-            # Convertir a DataFrame de Pandas
-            null_df = pd.DataFrame(null_data, columns=["Column", "Missing_Count"])
-            
-            # Filtrar columnas con valores nulos > 0 y ordenar de mayor a menor
-            null_df = null_df[null_df["Missing_Count"] > 0].sort_values("Missing_Count", ascending=True)
-            
-            if null_df.empty:
-                logger.info("✅ No hay valores faltantes en el dataset")
+            if not null_data:
+                logger.info("✅ No hay valores nulos en el dataset")
                 return None
             
-            # Configurar gráfica
-            plt.figure(figsize=(12, max(6, len(null_df) * 0.4)))
+            # Convertir a DataFrame de Pandas y ordenar
+            null_df = pd.DataFrame(null_data, columns=["Column", "Missing_Count"])
+            null_df = null_df.sort_values("Missing_Count", ascending=True)
             
-            # Crear gráfica de barras horizontal (sin seaborn ni colores predeterminados)
-            bars = plt.barh(null_df["Column"], null_df["Missing_Count"], 
-                          color='#FF6B6B', alpha=0.8)
+            # Crear figura
+            fig, ax = plt.subplots(figsize=(12, max(6, len(null_df) * 0.4)))
             
-            # Añadir etiquetas de valores
-            for bar, count in zip(bars, null_df["Missing_Count"]):
+            # Gráfico de barras horizontal
+            bars = ax.barh(null_df["Column"], null_df["Missing_Count"], 
+                          color='#FF6B6B', alpha=0.8, edgecolor='black', linewidth=1.2)
+            
+            # Añadir valores al final de cada barra
+            for bar, count in zip(bars, null_df["Missing_Count"].values):
                 width = bar.get_width()
-                plt.text(width + width*0.01, bar.get_y() + bar.get_height()/2.,
-                        f'{count:,}', ha='left', va='center', 
+                ax.text(width + width*0.01, bar.get_y() + bar.get_height()/2.,
+                        f'{int(count):,}', ha='left', va='center', 
                         fontweight='bold', fontsize=10)
             
-            # Aplicar estilo
-            plt.title("Columnas con valores nulos", fontsize=16, fontweight='bold')
-            plt.xlabel("Número de valores nulos", fontsize=12)
-            plt.ylabel("Columnas", fontsize=12)
-            plt.grid(axis='x', alpha=0.3)
+            # Estilo
+            ax.set_title("Columnas con valores nulos", fontsize=16, fontweight='bold', pad=20)
+            ax.set_xlabel("Número de valores nulos", fontsize=12)
+            ax.set_ylabel("Columnas", fontsize=12)
+            ax.grid(axis='x', alpha=0.3, linestyle='--')
             plt.tight_layout()
             
             # Guardar
-            file_path = f"{self.output_dir}/valores_nulos.png"
-            plt.savefig(file_path, dpi=300, bbox_inches='tight')
+            output_path = self.output_dir / "valores_nulos.png"
+            plt.savefig(output_path, dpi=300, bbox_inches='tight')
             plt.close()
             
-            self.chart_files.append(file_path)
-            logger.info(f"✅ Gráfica guardada: {file_path}")
-            return file_path
+            self.chart_files.append(str(output_path))
+            logger.info(f"✅ Gráfica guardada: {output_path}")
+            return str(output_path)
             
         except Exception as e:
             logger.error(f"❌ Error generando gráfica de valores nulos: {e}")
             return None
     
-    def generate_ngrams_charts(self, df):
+    def generate_label_trend_chart(self, df):
         """
-        Genera gráficas de top 20 unigramas y bigramas más frecuentes.
+        Gráfica 3: Comparación anual de sentimiento
+        
+        Especificación:
+        - Usa DataFrame sentiment_by_year (años como filas, columnas 0 y 1)
+        - Gráfico de barras agrupadas por año
+        - Cada grupo tiene dos barras: negativas (0) y positivas (1)
+        - Eje x: años, Eje y: número de noticias
+        - Leyenda para identificar cada etiqueta
+        - Título: "Comparación anual de sentimiento"
+        - Guarda en: charts/evolucion_sentimiento.png
         
         Args:
-            df: Spark DataFrame con columna 'all_news'
+            df: Spark DataFrame con columnas 'Date' y 'Label'
+            
+        Returns:
+            str: Ruta del archivo generado
+        """
+        logger.info("📊 Generando Gráfica 3: Evolución del sentimiento...")
+        
+        try:
+            # Convertir a Pandas
+            data = df.select("Date", "Label").toPandas()
+            
+            # Convertir fecha
+            data['Date'] = pd.to_datetime(data['Date'], errors='coerce')
+            data = data.dropna(subset=['Date'])
+            
+            if len(data) == 0:
+                logger.warning("⚠️ No hay fechas válidas para análisis temporal")
+                return None
+            
+            # Extraer año
+            data['Year'] = data['Date'].dt.year
+            data = data.dropna(subset=['Year'])
+            
+            # Agrupar por año y sentimiento
+            sentiment_by_year = data.groupby(['Year', 'Label']).size().unstack(fill_value=0)
+            
+            # Asegurar columnas 0 y 1
+            if 0 not in sentiment_by_year.columns:
+                sentiment_by_year[0] = 0
+            if 1 not in sentiment_by_year.columns:
+                sentiment_by_year[1] = 0
+            
+            # Crear figura
+            fig, ax = plt.subplots(figsize=(12, 8))
+            
+            # Gráfico de barras agrupadas
+            x = np.arange(len(sentiment_by_year.index))
+            width = 0.35
+            
+            bars1 = ax.bar(x - width/2, sentiment_by_year[0], width, 
+                          label='Negativas (0)', color='lightcoral', alpha=0.8, 
+                          edgecolor='black', linewidth=1.2)
+            bars2 = ax.bar(x + width/2, sentiment_by_year[1], width, 
+                          label='Positivas (1)', color='lightblue', alpha=0.8, 
+                          edgecolor='black', linewidth=1.2)
+            
+            # Añadir valores sobre las barras
+            for bars in [bars1, bars2]:
+                for bar in bars:
+                    height = bar.get_height()
+                    if height > 0:
+                        ax.text(bar.get_x() + bar.get_width()/2., height,
+                               f'{int(height):,}', ha='center', va='bottom', 
+                               fontweight='bold', fontsize=9)
+            
+            # Estilo
+            ax.set_title("Comparación anual de sentimiento", fontsize=16, fontweight='bold', pad=20)
+            ax.set_xlabel("Años", fontsize=14)
+            ax.set_ylabel("Número de noticias", fontsize=14)
+            ax.set_xticks(x)
+            ax.set_xticklabels(sentiment_by_year.index, rotation=45, ha='right')
+            ax.legend(title="Sentimiento", fontsize=12, title_fontsize=12)
+            ax.grid(axis='y', alpha=0.3, linestyle='--')
+            plt.tight_layout()
+            
+            # Guardar
+            output_path = self.output_dir / "evolucion_sentimiento.png"
+            plt.savefig(output_path, dpi=300, bbox_inches='tight')
+            plt.close()
+            
+            self.chart_files.append(str(output_path))
+            logger.info(f"✅ Gráfica guardada: {output_path}")
+            return str(output_path)
+            
+        except Exception as e:
+            logger.error(f"❌ Error generando gráfica de comparación anual: {e}")
+            return None
+    
+    def generate_ngrams_charts(self, df):
+        """
+        Gráficas 4 y 5: Top 20 unigramas y bigramas
+        
+        Especificación:
+        Unigramas:
+        - Usa lista top_unigrams (palabras más frecuentes)
+        - Gráfico de barras horizontales con top 20
+        - Eje y: palabras, Eje x: frecuencias
+        - Ordenar de mayor a menor frecuencia
+        - Título: "Top unigrams"
+        - Guarda en: charts/top_unigrams.png
+        
+        Bigramas:
+        - Usa lista top_bigrams (pares de palabras más frecuentes)
+        - Gráfico de barras horizontales con top 20
+        - Eje y: bigramas, Eje x: frecuencias
+        - Ordenar de mayor a menor frecuencia
+        - Título: "Top bigrams"
+        - Guarda en: charts/top_bigrams.png
+        
+        Args:
+            df: Spark DataFrame con columna 'all_news' o columnas Top1-Top25
             
         Returns:
             list: Lista de rutas de archivos generados
         """
-        logger.info("📝 Generando gráficas de n-grams...")
+        logger.info("📊 Generando Gráficas 4 y 5: N-grams...")
+        
+        generated_files = []
         
         try:
-            # Obtener texto de noticias
-            news_data = df.select("all_news").toPandas()
-            news_data["all_news"] = news_data["all_news"].fillna("").astype(str)
+            # Obtener columnas de noticias
+            if 'all_news' in df.columns:
+                news_data = df.select("all_news").toPandas()
+                all_text = news_data["all_news"].dropna().astype(str).tolist()
+            else:
+                news_columns = [col for col in df.columns if col.startswith('Top')]
+                news_data = df.select(*news_columns).toPandas()
+                all_text = []
+                for col in news_columns:
+                    texts = news_data[col].dropna().astype(str).tolist()
+                    all_text.extend([t for t in texts if t and t.strip() and t != 'nan'])
             
-            # Limpiar texto
-            news_data["all_news"] = (news_data["all_news"]
-                                   .str.lower()
-                                   .str.replace(r"[^\w\s]", " ", regex=True)
-                                   .str.replace(r"\s+", " ", regex=True))
-            
-            corpus = news_data["all_news"].tolist()
-            
-            if not any(corpus):
-                logger.warning("⚠️ No hay texto válido para análisis de n-grams")
+            if not all_text:
+                logger.warning("⚠️ No hay texto suficiente para análisis de n-grams")
                 return []
             
-            generated_files = []
-            
-            # Unigramas - Top 20
+            # Gráfica 4: Unigramas
             try:
-                uni_vectorizer = CountVectorizer(
-                    stop_words="english", 
-                    ngram_range=(1, 1), 
-                    min_df=5,
-                    max_features=1000
+                vectorizer = CountVectorizer(
+                    stop_words='english',
+                    ngram_range=(1, 1),
+                    min_df=1,
+                    max_df=0.95
                 )
-                uni_matrix = uni_vectorizer.fit_transform(corpus)
-                uni_freq = pd.Series(
-                    uni_matrix.sum(axis=0).A1, 
-                    index=uni_vectorizer.get_feature_names_out()
+                
+                X = vectorizer.fit_transform(all_text)
+                word_freq = pd.Series(
+                    X.sum(axis=0).A1,
+                    index=vectorizer.get_feature_names_out()
                 ).sort_values(ascending=False).head(20)
                 
-                if not uni_freq.empty:
-                    plt.figure(figsize=(12, 8))
-                    uni_freq.sort_values().plot(kind="barh", color="#87CEEB")
-                    plt.title("Top unigrams", fontsize=16, fontweight='bold')
-                    plt.xlabel("Frecuencias", fontsize=12)
-                    plt.ylabel("Palabras", fontsize=12)
-                    plt.grid(axis='x', alpha=0.3)
+                if not word_freq.empty:
+                    fig, ax = plt.subplots(figsize=(12, 8))
+                    word_freq_sorted = word_freq.sort_values(ascending=True)
+                    bars = ax.barh(word_freq_sorted.index, word_freq_sorted.values,
+                                  color='#87CEEB', alpha=0.8, edgecolor='black', linewidth=1.2)
+                    
+                    for bar, freq in zip(bars, word_freq_sorted.values):
+                        width = bar.get_width()
+                        ax.text(width + width*0.01, bar.get_y() + bar.get_height()/2.,
+                                f'{int(freq):,}', ha='left', va='center', 
+                                fontweight='bold', fontsize=10)
+                    
+                    ax.set_title("Top unigrams", fontsize=16, fontweight='bold', pad=20)
+                    ax.set_xlabel("Frecuencias", fontsize=12)
+                    ax.set_ylabel("Palabras", fontsize=12)
+                    ax.grid(axis='x', alpha=0.3, linestyle='--')
                     plt.tight_layout()
                     
-                    file_path = f"{self.output_dir}/top_unigrams.png"
-                    plt.savefig(file_path, dpi=300, bbox_inches='tight')
+                    output_path = self.output_dir / "top_unigrams.png"
+                    plt.savefig(output_path, dpi=300, bbox_inches='tight')
                     plt.close()
                     
-                    generated_files.append(file_path)
-                    self.chart_files.append(file_path)
-                    logger.info(f"✅ Gráfica guardada: {file_path}")
-                
+                    generated_files.append(str(output_path))
+                    self.chart_files.append(str(output_path))
+                    logger.info(f"✅ Gráfica guardada: {output_path}")
+            
             except Exception as e:
                 logger.error(f"❌ Error generando unigramas: {e}")
             
-            # Bigramas - Top 20
+            # Gráfica 5: Bigramas
             try:
-                bi_vectorizer = CountVectorizer(
-                    stop_words="english", 
-                    ngram_range=(2, 2), 
-                    min_df=5,
-                    max_features=1000
+                vectorizer = CountVectorizer(
+                    stop_words='english',
+                    ngram_range=(2, 2),
+                    min_df=1,
+                    max_df=0.95
                 )
-                bi_matrix = bi_vectorizer.fit_transform(corpus)
-                bi_freq = pd.Series(
-                    bi_matrix.sum(axis=0).A1, 
-                    index=bi_vectorizer.get_feature_names_out()
+                
+                X = vectorizer.fit_transform(all_text)
+                bigram_freq = pd.Series(
+                    X.sum(axis=0).A1,
+                    index=vectorizer.get_feature_names_out()
                 ).sort_values(ascending=False).head(20)
                 
-                if not bi_freq.empty:
-                    plt.figure(figsize=(12, 8))
-                    bi_freq.sort_values().plot(kind="barh", color="#FFB6C1")
-                    plt.title("Top bigrams", fontsize=16, fontweight='bold')
-                    plt.xlabel("Frecuencias", fontsize=12)
-                    plt.ylabel("Bigramas", fontsize=12)
-                    plt.grid(axis='x', alpha=0.3)
+                if not bigram_freq.empty:
+                    fig, ax = plt.subplots(figsize=(12, 8))
+                    bigram_freq_sorted = bigram_freq.sort_values(ascending=True)
+                    bars = ax.barh(bigram_freq_sorted.index, bigram_freq_sorted.values,
+                                  color='#FFB6C1', alpha=0.8, edgecolor='black', linewidth=1.2)
+                    
+                    for bar, freq in zip(bars, bigram_freq_sorted.values):
+                        width = bar.get_width()
+                        ax.text(width + width*0.01, bar.get_y() + bar.get_height()/2.,
+                                f'{int(freq):,}', ha='left', va='center', 
+                                fontweight='bold', fontsize=10)
+                    
+                    ax.set_title("Top bigrams", fontsize=16, fontweight='bold', pad=20)
+                    ax.set_xlabel("Frecuencias", fontsize=12)
+                    ax.set_ylabel("Bigramas", fontsize=12)
+                    ax.grid(axis='x', alpha=0.3, linestyle='--')
                     plt.tight_layout()
                     
-                    file_path = f"{self.output_dir}/top_bigrams.png"
-                    plt.savefig(file_path, dpi=300, bbox_inches='tight')
+                    output_path = self.output_dir / "top_bigrams.png"
+                    plt.savefig(output_path, dpi=300, bbox_inches='tight')
                     plt.close()
                     
-                    generated_files.append(file_path)
-                    self.chart_files.append(file_path)
-                    logger.info(f"✅ Gráfica guardada: {file_path}")
-                
+                    generated_files.append(str(output_path))
+                    self.chart_files.append(str(output_path))
+                    logger.info(f"✅ Gráfica guardada: {output_path}")
+            
             except Exception as e:
                 logger.error(f"❌ Error generando bigramas: {e}")
             
@@ -331,10 +419,9 @@ class ChartGenerator:
             logger.error(f"❌ Error generando gráficas de n-grams: {e}")
             return []
     
-    
     def generate_all_charts(self, df):
         """
-        Genera todas las gráficas obligatorias.
+        Genera todas las 5 gráficas obligatorias del proyecto
         
         Args:
             df: Spark DataFrame procesado
@@ -351,17 +438,17 @@ class ChartGenerator:
         if file_path:
             all_files.append(file_path)
         
-        # 2. Comparación anual de sentimiento
-        file_path = self.generate_label_trend_chart(df)
-        if file_path:
-            all_files.append(file_path)
-        
-        # 3. Valores nulos por columna
+        # 2. Valores nulos
         file_path = self.generate_missing_values_chart(df)
         if file_path:
             all_files.append(file_path)
         
-        # 4. N-grams (unigramas y bigramas)
+        # 3. Evolución del sentimiento
+        file_path = self.generate_label_trend_chart(df)
+        if file_path:
+            all_files.append(file_path)
+        
+        # 4 y 5. N-grams
         ngram_files = self.generate_ngrams_charts(df)
         all_files.extend(ngram_files)
         
