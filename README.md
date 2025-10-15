@@ -37,11 +37,6 @@ cd etl-dow-jones
 python -m venv .venv
 .venv\Scripts\activate
 
-# Instalar dependencias (método recomendado)
-.\install_windows.ps1
-
-# O alternativamente:
-.\install_windows.bat
 
 # Si hay problemas con wordcloud:
 pip install -r requirements-minimal.txt
@@ -53,9 +48,6 @@ pip install -r requirements-minimal.txt
 # Clonar repositorio
 git clone https://github.com/yourusername/etl-dow-jones.git
 cd etl-dow-jones
-
-# Ejecutar script de setup
-bash scripts/setup.sh
 
 # O manualmente:
 python -m venv venv
@@ -69,32 +61,6 @@ pip install -r requirements.txt
 
 ```bash
 python main.py
-```
-
-### Con Scripts de Automatización
-
-```bash
-# Setup completo
-bash scripts/setup.sh
-
-# Ejecutar pipeline
-bash scripts/run_etl.sh
-
-# Limpiar outputs
-bash scripts/clean.sh
-```
-
-### Uso Avanzado
-
-```bash
-# Con archivo personalizado
-bash scripts/run_etl.sh -i /path/to/data.csv
-
-# Sin visualizaciones
-bash scripts/run_etl.sh --skip-viz
-
-# Modo verbose
-bash scripts/run_etl.sh -v
 ```
 
 ## 📁 Estructura del Proyecto
