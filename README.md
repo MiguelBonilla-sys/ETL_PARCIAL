@@ -168,8 +168,6 @@ pytest --cov=app tests/
 ## 📚 Documentación
 
 - [Explicación de Gráficas](docs/explain_charts.md) - Análisis detallado de cada visualización generada
-- [Arquitectura Técnica](docs/architecture.md)
-- [Guía de Usuario](docs/user_guide.md)
 
 ## ⚙️ Configuración
 
