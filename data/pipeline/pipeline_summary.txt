@@ -1,5 +1,5 @@
 === RESUMEN DEL PIPELINE ETL ===
-Fecha de ejecución: 2025-10-13 22:00:28
+Fecha de ejecución: 2025-10-29 16:50:19
 Total de registros procesados: 5,720
 Total de columnas: 46
 
@@ -101,7 +101,7 @@ Columnas completamente vacías: 0/46 (0.0%)
 
 === INFORMACIÓN TÉCNICA ===
 Pipeline ejecutado exitosamente
-Archivos generados en: C:\Users\migue\OneDrive\Documents\DEVs\ETL_PARCIAL\data\pipeline
-Datos procesados en: C:\Users\migue\OneDrive\Documents\DEVs\ETL_PARCIAL\data\processed
-Base de datos SQLite en: C:\Users\migue\OneDrive\Documents\DEVs\ETL_PARCIAL\data\outputs
-Visualizaciones en: C:\Users\migue\OneDrive\Documents\DEVs\ETL_PARCIAL\charts
+Archivos generados en: /app/data/pipeline
+Datos procesados en: /app/data/processed
+Base de datos SQLite en: /app/data/outputs
+Visualizaciones en: /app/charts

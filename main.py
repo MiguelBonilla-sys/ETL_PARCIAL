@@ -374,7 +374,7 @@ class ETLPipeline:
                             value = str(row[col]) if row[col] is not None else ''
                             # Escape commas and quotes
                             if ',' in value or '"' in value:
-                                value = f'"{value.replace('"', '""')}"'
+                                value = f'"{value.replace(chr(34), chr(34)*2)}"'
                             values.append(value)
                         f.write(','.join(values) + '\n')
                 

@@ -1,0 +1,101 @@
+# ==========================================
+# Docker ignore file for ETL Pipeline
+# ==========================================
+
+# Git
+.git/
+.gitignore
+.github/
+.gitattributes
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.Python
+
+# Virtual environments
+venv/
+env/
+ENV/
+.venv/
+.env
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.hypothesis/
+*.cover
+.cache
+nosetests.xml
+coverage.xml
+*.mo
+
+# Documentation
+docs/
+*.md
+!README.md
+
+# Data directories (exclude processed data to reduce image size)
+data/processed/*
+data/outputs/*
+data/logs/*
+data/pipeline/*
+
+# Keep raw data structure but exclude large files
+data/raw/*.parquet
+data/raw/*.db
+
+# Charts (generated at runtime)
+charts/*
+
+# Jupyter Notebooks
+*.ipynb
+.ipynb_checkpoints/
+
+# OS
+Thumbs.db
+.DS_Store
+*.log
+
+# Docker
+Dockerfile
+.dockerignore
+docker-compose.yml
+.docker/
+
+# CI/CD
+.travis.yml
+.gitlab-ci.yml
+azure-pipelines.yml
+
+# Drivers (if using external JDBC drivers)
+drivers/*
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.bak
+*.swp
+
+# License and contribution files
+LICENSE
+CONTRIBUTING.md
+CHANGELOG.md
