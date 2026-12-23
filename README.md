@@ -1,5 +1,7 @@
 # 📊 ETL Pipeline - Dow Jones Sentiment Analysis
 
+[Ficha del proyecto en mangel14.dev](https://mangel14.dev/es/proyectos/etl-parcial)
+
 [![Python](https://img.shields.io/badge/Python-3.8%2B-blue)](https://www.python.org/)
 [![PySpark](https://img.shields.io/badge/PySpark-3.5.0-orange)](https://spark.apache.org/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
